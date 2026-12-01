@@ -57,7 +57,7 @@ Backend/
 │   │   ├── DataModel/
 │   │   └── JWT_Authentication/
 │   └── Unit3/
-│       └── docker-demo/
+│       └── FastAPI-Docker-CICD/
 │
 └── README.md
 ```
@@ -77,7 +77,7 @@ The links below take you to the corresponding experiment folders. Where an HTML 
 | **Experiments 9–11** | JavaScript / web practical work with data files | [Open folder](./Lab/Experiment-9_10_11/) | [index.html](./Lab/Experiment-9_10_11/index%20%281%29.html) |
 | **Experiment 12** | Node.js and Express practical | [Open folder](./Lab/Experiment12/) | — |
 | **Experiment 13** | MongoDB and Mongoose setup | [Open folder](./Lab/Experiment13/) | — |
-| **Experiment 15** | Django To-Do application | [Open folder](./Lab/Experiment-15/) | [Templates folder](./Lab/Experiment-15/django_todo_app/templates/) |
+| **Experiment 15** | Django To-Do application | [Open folder](./Lab/Experiment-15/) | [Experiment 15 Guide](./Lab/Experiment-15/README.md) |
 
 ### Mini Project: Blog CMS
 
@@ -98,7 +98,7 @@ Refer to the project README for its implementation details and instructions.
 | **Unit 2 – Authentication** | Authentication demonstration | [Open project](./Theory/Unit2/Authentication/) |
 | **Unit 2 – Data Model** | Python data model and SQLite database demonstration | [Open project](./Theory/Unit2/DataModel/) |
 | **Unit 2 – JWT Authentication** | JWT-based authentication implementation | [Open project](./Theory/Unit2/JWT_Authentication/) |
-| **Unit 3 – Docker Demo** | Docker practical work | [Open project](./Theory/Unit3/docker-demo/) |
+| **Unit 3 – FastAPI Docker CI/CD** | Containerized FastAPI app, automated tests & Docker CI/CD | [Open project](./Theory/Unit3/FastAPI-Docker-CICD/) |
 
 ## Technologies Used
 
