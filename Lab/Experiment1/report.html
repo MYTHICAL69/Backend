@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML5 Architecture &amp; Repository Setup | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Lab/Experiment1" target="_blank">GitHub Folder ↗</a>
+        <a class="btn btn-primary" href="./index.html">Open Live Demo ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Lab · Experiment 01</div>
+      <h1>HTML5 Architecture &amp; Repository Setup</h1>
+      <p>Foundational semantic HTML5 document structure, tables, lists, links, and repository layout.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">HTML5</span><span class="pill">Git</span>
+      </div>
+    </header>
+
+    
+        <section class="panel">
+          <h2>Live Demos &amp; Resources</h2>
+          <div class="demo-links"><a class="btn btn-primary" href="./index.html">Open Live Demo ↗</a></div>
+        </section>
+        
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To design a clean semantic HTML5 webpage using core elements (headings, lists, hyperlinks, tables, buttons) and structure the Backend Development repository into organized <code>Lab/</code> and <code>Theory/</code> directories.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><code>Lab/Experiment1/index.html</code> — Standalone HTML5 page with zero external dependencies.</li><li>External hyperlink connects to MDN HTML documentation.</li><li>Linked directly from the root portfolio <code>index.html</code> and <code>README.md</code>.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <p>No packages or backend server required.</p><pre><code># Serve locally from repository root
+python -m http.server 8080
+# Open http://localhost:8080/Lab/Experiment1/index.html</code></pre>
+    </section>
+
+    
+    
+    
+        <section class="panel">
+          <h2>Key Source Code</h2>
+          <h3><code>Lab/Experiment1/index.html</code></h3><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+
+    &lt;title&gt;Backend Development&lt;/title&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+
+    &lt;!-- Main Heading --&gt;
+    &lt;h1&gt;Hello, Dhruv Puravia&lt;/h1&gt;
+
+    &lt;p&gt;Welcome to my Backend Development webpage.&lt;/p&gt;
+
+    &lt;hr&gt;
+
+    &lt;!-- Student Information --&gt;
+    &lt;h2&gt;Student Information&lt;/h2&gt;
+
+    &lt;p&gt;&lt;strong&gt;Name:&lt;/strong&gt; Dhruv Puravia&lt;/p&gt;
+    &lt;p&gt;&lt;strong&gt;SAP ID:&lt;/strong&gt; 590018681&lt;/p&gt;
+    &lt;p&gt;&lt;strong&gt;Course:&lt;/strong&gt; B.Tech Computer Science&lt;/p&gt;
+
+    &lt;br&gt;
+
+    &lt;!-- About --&gt;
+    &lt;h2&gt;About Backend Development&lt;/h2&gt;
+
+    &lt;p&gt;
+        Backend development focuses on the server-side of a web application.
+        It handles data, business logic, authentication, and communication
+        with databases.
+    &lt;/p&gt;
+
+    &lt;!-- Technologies --&gt;
+    &lt;h2&gt;Technologies I Want to Learn&lt;/h2&gt;
+
+    &lt;ul&gt;
+        &lt;li&gt;Node.js&lt;/li&gt;
+        &lt;li&gt;Express.js&lt;/li&gt;
+        &lt;li&gt;MongoDB&lt;/li&gt;
+        &lt;li&gt;SQL&lt;/li&gt;
+        &lt;li&gt;APIs&lt;/li&gt;
+    &lt;/ul&gt;
+
+    &lt;!-- Learning Steps --&gt;
+    &lt;h2&gt;My Learning Steps&lt;/h2&gt;
+
+    &lt;ol&gt;
+        &lt;li&gt;Learn JavaScript&lt;/li&gt;
+        &lt;li&gt;Learn Node.js&lt;/li&gt;
+        &lt;li&gt;Build REST APIs&lt;/li&gt;
+        &lt;li&gt;Connect a Database&lt;/li&gt;
+        &lt;li&gt;Build a Backend Project&lt;/li&gt;
+    &lt;/ol&gt;
+
+    &lt;!-- Link --&gt;
+    &lt;h2&gt;Useful Link&lt;/h2&gt;
+
+    &lt;p&gt;
+        Learn more about HTML:
+        &lt;a href=&quot;https://developer.mozilla.org/en-US/docs/Web/HTML&quot;&gt;
+            MDN HTML
+        &lt;/a&gt;
+    &lt;/p&gt;
+
+    &lt;!-- Simple Table --&gt;
+    &lt;h2&gt;My Subjects&lt;/h2&gt;
+
+    &lt;table border=&quot;1&quot;&gt;
+        &lt;tr&gt;
+            &lt;th&gt;Subject&lt;/th&gt;
+            &lt;th&gt;Type&lt;/th&gt;
+        &lt;/tr&gt;
+
+        &lt;tr&gt;
+            &lt;td&gt;Backend Development&lt;/td&gt;
+... (26 more lines)</code></pre>
+        </section>
+        
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../assets/report.js"></script>
+</body>
+</html>

@@ -55,7 +55,7 @@ async def get_current_user(
             detail="Invalid token payload"
         )
     
-    user = db.query(Student).filter(Student.id == user_id).first()
+    user = db.query(Student).filter(Student.id == int(user_id)).first()
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

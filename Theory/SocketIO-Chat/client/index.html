@@ -1,27 +1,48 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Classroom Chat</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classroom Chat | Socket.IO</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; background: #0b0f19; color: #f8fafc; }
+        .card { background: #111827; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 24px; }
+        h1 { margin-top: 0; font-size: 1.6rem; }
+        .banner { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 0.9rem; background: rgba(14,165,233,0.12); border: 1px solid rgba(14,165,233,0.3); color: #7dd3fc; }
+        .banner.offline { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.35); color: #fcd34d; }
+        .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        input { flex: 1; min-width: 160px; padding: 9px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; }
+        button { padding: 9px 16px; border-radius: 8px; border: none; background: #0ea5e9; color: #fff; font-weight: 600; cursor: pointer; }
+        button:hover { background: #0284c7; }
+        #messages { min-height: 160px; max-height: 320px; overflow-y: auto; background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; margin: 14px 0; }
+        #messages p { margin: 6px 0; }
+        a { color: #38bdf8; }
+    </style>
 </head>
 <body>
+    <div class="card">
+        <h1>Real-Time Classroom Chat</h1>
+        <div id="connectionStatus" class="banner">Checking Socket.IO server connection...</div>
 
-    <h1>Real-Time Classroom Chat</h1>
+        <div class="row">
+            <input id="username" placeholder="Your name">
+            <input id="room" placeholder="Room name">
+            <button onclick="joinRoom()">Join Room</button>
+        </div>
 
-    <input id="username" placeholder="Your name">
-    <input id="room" placeholder="Room name">
+        <div id="messages"></div>
 
-    <button onclick="joinRoom()">Join Room</button>
+        <div class="row">
+            <input id="message" placeholder="Enter message">
+            <button onclick="sendMessage()">Send</button>
+        </div>
 
-    <hr>
+        <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 0;">
+            <a href="../index.html">← View Project Report &amp; Local Setup Guide</a>
+        </p>
+    </div>
 
-    <div id="messages"></div>
-
-    <input id="message" placeholder="Enter message">
-    <button onclick="sendMessage()">Send</button>
-
-    <script src="/socket.io/socket.io.js"></script>
+    <script src="/socket.io/socket.io.js" onerror="window.__socketIoMissing = true;"></script>
     <script src="script.js"></script>
-
 </body>
 </html>

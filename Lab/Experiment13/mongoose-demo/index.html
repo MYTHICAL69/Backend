@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MongoDB &amp; Mongoose ODM | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Lab/Experiment13/mongoose-demo" target="_blank">GitHub Folder ↗</a>
+        
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Lab · Experiment 13</div>
+      <h1>MongoDB &amp; Mongoose ODM</h1>
+      <p>Schema-driven MongoDB persistence with Mongoose models and Express CRUD endpoints.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">Node.js</span><span class="pill">Express 5</span><span class="pill">MongoDB</span><span class="pill">Mongoose 9</span>
+      </div>
+    </header>
+
+    
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To connect an Express.js application to MongoDB using the Mongoose ODM, enforce schema constraints (<code>required</code>, <code>unique</code>, timestamps), and expose CRUD API endpoints.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><code>index.js</code> connects via <code>mongoose.connect()</code> to <code>mongodb://127.0.0.1:27017/backend_lab</code> (or <code>process.env.MONGO_URI</code>).</li><li>Defines the <code>Student</code> Mongoose model (<code>name</code>, <code>sapId</code>, <code>batch</code>, <code>course</code>).</li><li>Exposes <code>GET /</code>, <code>GET /students</code>, <code>POST /students</code>, and <code>DELETE /students/:id</code> on port <code>3001</code>.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <p>Requires <strong>Node.js</strong> and a running <strong>MongoDB</strong> server on <code>127.0.0.1:27017</code>.</p><pre><code>cd Lab/Experiment13/mongoose-demo
+npm install
+npm start
+# Open http://localhost:3001/students</code></pre>
+    </section>
+
+    
+    
+    
+        <section class="panel">
+          <h2>Key Source Code</h2>
+          <h3><code>Lab/Experiment13/mongoose-demo/index.js</code></h3><pre><code>const express = require(&quot;express&quot;);
+const mongoose = require(&quot;mongoose&quot;);
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+const MONGO_URI = process.env.MONGO_URI || &quot;mongodb://127.0.0.1:27017/backend_lab&quot;;
+
+app.use(express.json());
+
+const studentSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    sapId: { type: String, required: true, unique: true, trim: true },
+    batch: { type: String, default: &quot;Batch 05 (Core)&quot; },
+    course: { type: String, default: &quot;Backend Development (CSFS3008P)&quot; }
+  },
+  { timestamps: true }
+);
+
+const Student = mongoose.model(&quot;Student&quot;, studentSchema);
+
+app.get(&quot;/&quot;, (req, res) =&gt; {
+  res.json({
+    project: &quot;Experiment 13 - MongoDB &amp; Mongoose ODM&quot;,
+    status: mongoose.connection.readyState === 1 ? &quot;connected&quot; : &quot;disconnected&quot;,
+    endpoints: [
+      &quot;GET /students&quot;,
+      &quot;POST /students&quot;,
+      &quot;DELETE /students/:id&quot;
+    ]
+  });
+});
+
+app.get(&quot;/students&quot;, async (req, res) =&gt; {
+  try {
+    const students = await Student.find().sort({ createdAt: -1 });
+    res.json(students);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post(&quot;/students&quot;, async (req, res) =&gt; {
+  try {
+    const student = await Student.create(req.body);
+    res.status(201).json(student);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete(&quot;/students/:id&quot;, async (req, res) =&gt; {
+  try {
+    const deleted = await Student.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ error: &quot;Student not found&quot; });
+    }
+    res.json({ message: &quot;Student deleted&quot;, id: deleted._id });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+async function start() {
+  try {
+    await mongoose.connect(MONGO_URI);
+    console.log(&quot;Connected to MongoDB:&quot;, MONGO_URI);
+    app.listen(PORT, () =&gt; {
+      console.log(`Mongoose demo server running at http://localhost:${PORT}`);
+    });
+  } catch (err) {
+    console.error(&quot;Failed to connect to MongoDB:&quot;, err.message);
+    console.error(&quot;Make sure MongoDB is running locally on 127.0.0.1:27017 or set MONGO_URI.&quot;);
+    process.exit(1);
+  }
+}
+
+start();</code></pre><h3><code>Lab/Experiment13/mongoose-demo/package.json</code></h3><pre><code>{
+  &quot;name&quot;: &quot;mongoose-demo&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;description&quot;: &quot;&quot;,
+  &quot;main&quot;: &quot;index.js&quot;,
+  &quot;scripts&quot;: {
+    &quot;start&quot;: &quot;node index.js&quot;,
+    &quot;test&quot;: &quot;echo \&quot;Error: no test specified\&quot; &amp;&amp; exit 1&quot;
+  },
+  &quot;keywords&quot;: [],
+  &quot;author&quot;: &quot;&quot;,
+  &quot;license&quot;: &quot;ISC&quot;,
+  &quot;type&quot;: &quot;commonjs&quot;,
+  &quot;dependencies&quot;: {
+    &quot;express&quot;: &quot;^5.2.1&quot;,
+    &quot;mongoose&quot;: &quot;^9.10.1&quot;
+  }
+}</code></pre>
+        </section>
+        
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../../assets/report.js"></script>
+</body>
+</html>

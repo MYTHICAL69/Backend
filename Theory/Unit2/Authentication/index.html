@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTTP Basic Authentication (FastAPI) | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Theory/Unit2/Authentication" target="_blank">GitHub Folder ↗</a>
+        
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Theory · Unit 2</div>
+      <h1>HTTP Basic Authentication (FastAPI)</h1>
+      <p>Dependency-injected HTTPBasic credential verification with 401 WWW-Authenticate challenges.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">Python 3</span><span class="pill">FastAPI</span><span class="pill">HTTP Basic Auth</span>
+      </div>
+    </header>
+
+    
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To implement HTTP Basic Authentication in FastAPI using <code>HTTPBasic</code> and dependency injection to protect private routes.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><code>main.py</code> instantiates <code>HTTPBasic()</code> and defines <code>verify_basic_auth</code>.</li><li><code>GET /protected</code> uses <code>Depends(verify_basic_auth)</code> to validate <code>admin:secret123</code> and returns <code>401</code> with <code>WWW-Authenticate: Basic</code> on failure.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <pre><code>cd Theory/Unit2/Authentication
+pip install fastapi uvicorn
+uvicorn main:app --reload
+# Test: curl -u admin:secret123 http://127.0.0.1:8000/protected</code></pre>
+    </section>
+
+    
+    
+    
+        <section class="panel">
+          <h2>Key Source Code</h2>
+          <h3><code>Theory/Unit2/Authentication/main.py</code></h3><pre><code>
+from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
+
+app = FastAPI()
+security = HTTPBasic()
+
+def verify_basic_auth(
+    credentials: HTTPBasicCredentials = Depends(security)
+):
+    correct_username = &quot;admin&quot;
+    correct_password = &quot;secret123&quot;
+
+    username_correct = credentials.username == correct_username
+    password_correct = credentials.password == correct_password
+
+    if not (username_correct and password_correct):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=&quot;Invalid credentials&quot;,
+            headers={&quot;WWW-Authenticate&quot;: &quot;Basic&quot;},
+        )
+
+    return credentials.username
+
+
+@app.get(&quot;/protected&quot;)
+def protected_route(username: str = Depends(verify_basic_auth)):
+    return {&quot;message&quot;: f&quot;Hello, {username}!&quot;}</code></pre>
+        </section>
+        
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../../assets/report.js"></script>
+</body>
+</html>

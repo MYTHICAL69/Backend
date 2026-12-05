@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event-Driven Serverless Architecture | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Theory/Assignment03_EventDrivenServerless" target="_blank">GitHub Folder ↗</a>
+        <a class="btn btn-primary" href="../BackendAssignment03Event-DrivenServerless.pptx">Download PPTX Slides ↓</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Theory · Assignment 03 (Unit V)</div>
+      <h1>Event-Driven Serverless Architecture</h1>
+      <p>AWS Lambda trigger models, EventBridge vs SQS vs SNS, integration patterns, and failure handling.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">AWS Lambda</span><span class="pill">EventBridge</span><span class="pill">SQS</span><span class="pill">SNS</span><span class="pill">Step Functions</span>
+      </div>
+    </header>
+
+    
+        <section class="panel">
+          <h2>Live Demos &amp; Resources</h2>
+          <div class="demo-links"><a class="btn btn-primary" href="../BackendAssignment03Event-DrivenServerless.pptx">Download PPTX Slides ↓</a></div>
+        </section>
+        
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To understand event-driven serverless backend systems, compare synchronous, asynchronous, and poll-based Lambda triggers, evaluate SQS vs SNS vs EventBridge, and design resilient failure-handling workflows.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><strong>Order Flow:</strong> Producer → <strong>Amazon EventBridge</strong> (routing rules) → <strong>Amazon SQS</strong> (burst buffering) → <strong>AWS Lambda</strong> (poll-based batch consumer).</li><li><strong>Fan-Out &amp; Orchestration:</strong> SNS / EventBridge fan-out to independent queues; AWS Step Functions for ordered workflows with compensating refunds.</li><li><strong>Resilience:</strong> Idempotent consumers (conditional writes), partial batch failure reporting, visibility timeout &ge; 6&times; Lambda timeout, and Dead-Letter Queues (DLQs).</li><li><strong>Original Presentation:</strong> <a href="../BackendAssignment03Event-DrivenServerless.pptx">BackendAssignment03Event-DrivenServerless.pptx</a> (with partner Ayush Yadav, SAP ID 590015937).</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <p>Conceptual architecture &amp; system design assignment — no local server setup required.</p><pre><code># View this interactive report on GitHub Pages or open the PowerPoint deck:
+Theory/BackendAssignment03Event-DrivenServerless.pptx</code></pre>
+    </section>
+
+    
+        <section class="panel">
+          <h2>Architecture Summary &amp; Key Q&amp;A</h2>
+          <table>
+            <thead><tr><th>Service</th><th>Shape</th><th>Delivery</th><th>Best Use Case</th></tr></thead>
+            <tbody>
+              <tr><td><strong>SQS</strong></td><td>Queue</td><td>Consumer pulls (1 group/msg)</td><td>Buffering bursts &amp; decoupling consumers</td></tr>
+              <tr><td><strong>SNS</strong></td><td>Pub/Sub Topic</td><td>Pushes to subscribers</td><td>Simple, high-throughput fan-out</td></tr>
+              <tr><td><strong>EventBridge</strong></td><td>Event Bus + Rules</td><td>Pushes to matching targets</td><td>Content-based routing &amp; SaaS integration</td></tr>
+            </tbody>
+          </table>
+          <ul>
+            <li><strong>Why SQS between EventBridge and Lambda?</strong> Buffers traffic spikes, controls consumer concurrency, and retains failed messages for retry or a DLQ.</li>
+            <li><strong>Preventing double charges on duplicate delivery:</strong> Record event IDs with conditional writes and pass an idempotency key to the payment gateway.</li>
+            <li><strong>Multiple consumers on one queue?</strong> Messages are split, not copied — give each service its own SQS queue and fan out via SNS or EventBridge.</li>
+          </ul>
+        </section>
+        
+    
+    
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../assets/report.js"></script>
+</body>
+</html>

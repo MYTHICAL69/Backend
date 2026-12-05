@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Django Full-Stack To-Do Application | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Lab/Experiment-15" target="_blank">GitHub Folder ↗</a>
+        
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Lab · Experiment 15</div>
+      <h1>Django Full-Stack To-Do Application</h1>
+      <p>Model-View-Template (MVT) architecture with SQLite ORM, CSRF protection, and DTL templates.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">Python 3</span><span class="pill">Django 6</span><span class="pill">SQLite</span><span class="pill">DTL</span>
+      </div>
+    </header>
+
+    
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To build a full-stack task management web app using Django's MVT architecture, SQLite database persistence via Django ORM, and dynamic HTML rendering with Django Template Language (DTL).</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><code>todo_project/settings.py</code> registers the <code>todo</code> app and configures <code>db.sqlite3</code>.</li><li><code>todo_project/urls.py</code> delegates routes to <code>todo/urls.py</code> (<code>/</code>, <code>/add/</code>, <code>/toggle/&lt;id&gt;/</code>, <code>/delete/&lt;id&gt;/</code>).</li><li><code>todo/views.py</code> queries <code>Task</code> in <code>todo/models.py</code> and renders templates extending <code>base.html</code> with <code>navbar.html</code> and <code>task_item.html</code>.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <p>Requires <strong>Python 3</strong> and <strong>Django</strong>.</p><pre><code>pip install django
+cd Lab/Experiment-15/django_todo_app
+python manage.py migrate
+python manage.py runserver
+# Open http://127.0.0.1:8000/</code></pre>
+    </section>
+
+    
+    
+    
+        <section class="panel">
+          <h2>Key Source Code</h2>
+          <h3><code>todo/models.py</code></h3><pre><code>from django.db import models
+
+# Create your models here.
+
+
+class Task(models.Model):
+    title = models.CharField(max_length=200)
+    completed = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title</code></pre><h3><code>todo/views.py</code></h3><pre><code>
+
+# Create your views here.
+from django.shortcuts import render, redirect, get_object_or_404
+from .models import Task
+
+
+def task_list(request):
+    tasks = Task.objects.all().order_by(&#x27;-created_at&#x27;)
+    return render(request, &#x27;todo/task_list.html&#x27;, {&#x27;tasks&#x27;: tasks})
+
+
+def add_task(request):
+    if request.method == &#x27;POST&#x27;:
+        title = request.POST.get(&#x27;title&#x27;)
+        if title:
+            Task.objects.create(title=title)
+        return redirect(&#x27;task_list&#x27;)
+    return render(request, &#x27;todo/add_task.html&#x27;)
+
+
+def toggle_task(request, task_id):
+    task = get_object_or_404(Task, id=task_id)
+    task.completed = not task.completed
+    task.save()
+    return redirect(&#x27;task_list&#x27;)
+
+
+def delete_task(request, task_id):
+    task = get_object_or_404(Task, id=task_id)
+    task.delete()
+    return redirect(&#x27;task_list&#x27;)</code></pre><h3><code>todo/urls.py</code></h3><pre><code>from django.urls import path
+from . import views
+
+urlpatterns = [
+    path(&#x27;&#x27;, views.task_list, name=&#x27;task_list&#x27;),
+    path(&#x27;add/&#x27;, views.add_task, name=&#x27;add_task&#x27;),
+    path(&#x27;toggle/&lt;int:task_id&gt;/&#x27;, views.toggle_task, name=&#x27;toggle_task&#x27;),
+    path(&#x27;delete/&lt;int:task_id&gt;/&#x27;, views.delete_task, name=&#x27;delete_task&#x27;),
+]</code></pre>
+        </section>
+        
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../assets/report.js"></script>
+</body>
+</html>

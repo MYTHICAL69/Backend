@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Node.js &amp; Express REST API | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Lab/Experiment12/nodejs-express-lab" target="_blank">GitHub Folder ↗</a>
+        
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Lab · Experiment 12</div>
+      <h1>Node.js &amp; Express REST API</h1>
+      <p>Express v5 HTTP server with text, HTML, JSON, route params, and query string endpoints.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">Node.js</span><span class="pill">Express 5</span><span class="pill">REST API</span>
+      </div>
+    </header>
+
+    
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To build a custom HTTP server with Node.js and Express.js handling multiple response types (text, HTML, JSON), HTTP status codes, dynamic route params (<code>/user/:id</code>), and query strings (<code>/search</code>).</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><code>app.js</code> initializes Express on port <code>3000</code> and exposes <code>/</code>, <code>/text</code>, <code>/html</code>, <code>/json</code>, <code>/status</code>, <code>/user/:id</code>, and <code>/search</code>.</li><li><code>script.js</code> runs standalone Node.js array reduction examples.</li><li><code>package.json</code> connects <code>express ^5.2.1</code> and maps <code>npm start</code> to <code>node app.js</code>.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <p>Requires <strong>Node.js</strong> and <strong>npm</strong>.</p><pre><code>cd Lab/Experiment12/nodejs-express-lab
+npm install
+npm start
+# Test: http://localhost:3000/json or http://localhost:3000/user/590018681</code></pre>
+    </section>
+
+    
+    
+    
+        <section class="panel">
+          <h2>Key Source Code</h2>
+          <h3><code>Lab/Experiment12/nodejs-express-lab/app.js</code></h3><pre><code>const express = require(&#x27;express&#x27;);
+const app = express();
+const PORT = 3000;
+
+app.get(&#x27;/&#x27;, (req, res) =&gt; {
+  res.send(&#x27;Hello from Express!&#x27;);
+});
+
+app.get(&#x27;/text&#x27;, (req, res) =&gt; {
+  res.send(&#x27;This is a text response&#x27;);
+});
+
+app.get(&#x27;/html&#x27;, (req, res) =&gt; {
+  res.send(&#x27;&lt;h1&gt;Hello HTML&lt;/h1&gt;&#x27;);
+});
+
+app.get(&#x27;/json&#x27;, (req, res) =&gt; {
+  res.json({
+    name: &#x27;Student&#x27;,
+    course: &#x27;Backend Development&#x27;
+  });
+});
+
+app.get(&#x27;/status&#x27;, (req, res) =&gt; {
+  res.status(200).send(&#x27;Request successful&#x27;);
+});
+app.get(&#x27;/user/:id&#x27;, (req, res) =&gt; {
+  res.send(`User ID: ${req.params.id}`);
+});
+
+app.get(&#x27;/search&#x27;, (req, res) =&gt; {
+  const { name, age } = req.query;
+
+  res.json({
+    name: name,
+    age: age
+  });
+});
+
+app.listen(PORT, () =&gt; {
+  console.log(`Server is running on http://localhost:${PORT}`);
+});</code></pre><h3><code>Lab/Experiment12/nodejs-express-lab/package.json</code></h3><pre><code>{
+  &quot;name&quot;: &quot;nodejs-express-lab&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;description&quot;: &quot;&quot;,
+  &quot;main&quot;: &quot;index.js&quot;,
+  &quot;scripts&quot;: {
+  &quot;start&quot;: &quot;node app.js&quot;,
+  &quot;dev&quot;: &quot;node app.js&quot;
+},
+  &quot;keywords&quot;: [],
+  &quot;author&quot;: &quot;&quot;,
+  &quot;license&quot;: &quot;ISC&quot;,
+  &quot;type&quot;: &quot;commonjs&quot;,
+  &quot;dependencies&quot;: {
+    &quot;express&quot;: &quot;^5.2.1&quot;
+  }
+}</code></pre>
+        </section>
+        
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../../assets/report.js"></script>
+</body>
+</html>

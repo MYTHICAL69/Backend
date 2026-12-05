@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FastAPI Containerization &amp; Docker CI/CD | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Theory/Unit3/FastAPI-Docker-CICD" target="_blank">GitHub Folder ↗</a>
+        
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Theory · Unit 3 (DevOps)</div>
+      <h1>FastAPI Containerization &amp; Docker CI/CD</h1>
+      <p>Production-style FastAPI middleware, automated Python tests, Docker Compose, and GitHub Actions.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">FastAPI</span><span class="pill">Docker</span><span class="pill">Docker Compose</span><span class="pill">GitHub Actions</span><span class="pill">PyTest/Requests</span>
+      </div>
+    </header>
+
+    
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To package a FastAPI microservice with request-logging middleware in Docker, validate routes with automated API testing, and configure a GitHub Actions CI/CD pipeline.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><code>main.py</code> implements request-timing middleware and routes <code>/</code>, <code>/health</code>, and <code>/students</code>.</li><li><code>automationTesting.py</code> verifies HTTP <code>200</code> responses on all endpoints.</li><li><code>Dockerfile</code> &amp; <code>docker-compose.yml</code> run Uvicorn on port <code>8000</code>.</li><li><code>.github/workflows/main.yml</code> runs automated tests and builds/pushes the Docker image on push to <code>main</code>.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <pre><code># Run locally with Python:
+cd Theory/Unit3/FastAPI-Docker-CICD
+pip install -r requirements.txt
+uvicorn main:app --reload
+
+# In another terminal, run automated API tests:
+python automationTesting.py
+
+# Or run with Docker Compose:
+docker compose up --build</code></pre>
+    </section>
+
+    
+    
+    
+        <section class="panel">
+          <h2>Key Source Code</h2>
+          <h3><code>Theory/Unit3/FastAPI-Docker-CICD/main.py</code></h3><pre><code>import logging
+import time
+
+from fastapi import FastAPI, Request
+
+logging.basicConfig(
+    level=logging.INFO,
+    format=&quot;%(asctime)s %(levelname)s %(message)s&quot;
+)
+logger = logging.getLogger(&quot;student-api&quot;)
+
+app = FastAPI(title=&quot;Student API&quot;)
+
+students = [
+    {&quot;id&quot;: 1, &quot;name&quot;: &quot;Aarav&quot;, &quot;course&quot;: &quot;Backend Development&quot;},
+    {&quot;id&quot;: 2, &quot;name&quot;: &quot;Diya&quot;, &quot;course&quot;: &quot;Backend Development&quot;},
+]
+
+
+@app.middleware(&quot;http&quot;)
+async def log_requests(request: Request, call_next):
+    start = time.perf_counter()
+
+    try:
+        response = await call_next(request)
+        duration_ms = (time.perf_counter() - start) * 1000
+        logger.info(
+            &quot;method=%s path=%s status=%s duration_ms=%.2f&quot;,
+            request.method,
+            request.url.path,
+            response.status_code,
+            duration_ms
+        )
+        return response
+    except Exception:
+        duration_ms = (time.perf_counter() - start) * 1000
+        logger.exception(
+            &quot;method=%s path=%s status=500 duration_ms=%.2f&quot;,
+            request.method,
+            request.url.path,
+            duration_ms
+        )
+        raise
+
+
+@app.get(&quot;/&quot;)
+def root():
+    return {
+        &quot;application&quot;: &quot;Student API&quot;,
+        &quot;framework&quot;: &quot;FastAPI&quot;,
+        &quot;status&quot;: &quot;running&quot;
+    }
+
+
+@app.get(&quot;/health&quot;)
+def health():
+    return {&quot;status&quot;: &quot;healthy&quot;}
+
+
+@app.get(&quot;/students&quot;)
+def list_students():
+    return students</code></pre><h3><code>Theory/Unit3/FastAPI-Docker-CICD/automationTesting.py</code></h3><pre><code>import requests
+
+BASE_URL = &quot;http://localhost:8000&quot;
+
+
+def test_route(route):
+    url = BASE_URL + route
+
+    try:
+        response = requests.get(url, timeout=5)
+
+        if response.status_code == 200:
+            print(f&quot;PASS: {route} -&gt; Status {response.status_code}&quot;)
+            print(&quot;Response:&quot;, response.json())
+        else:
+            print(f&quot;FAIL: {route} -&gt; Status {response.status_code}&quot;)
+            raise SystemExit(1)
+
+    except requests.exceptions.RequestException as error:
+        print(f&quot;ERROR: {route} -&gt; {error}&quot;)
+        raise SystemExit(1)
+
+
+print(&quot;Starting automated API testing...\n&quot;)
+test_route(&quot;/&quot;)
+test_route(&quot;/health&quot;)
+test_route(&quot;/students&quot;)
+print(&quot;\nAll API tests completed successfully.&quot;)</code></pre><h3><code>Theory/Unit3/FastAPI-Docker-CICD/Dockerfile</code></h3><pre><code>FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 8000
+
+CMD [&quot;uvicorn&quot;, &quot;main:app&quot;, &quot;--host&quot;, &quot;0.0.0.0&quot;, &quot;--port&quot;, &quot;8000&quot;]</code></pre>
+        </section>
+        
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../../assets/report.js"></script>
+</body>
+</html>

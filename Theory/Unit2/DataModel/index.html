@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SQLAlchemy Relational Data Modeling | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Theory/Unit2/DataModel" target="_blank">GitHub Folder ↗</a>
+        
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Theory · Unit 2</div>
+      <h1>SQLAlchemy Relational Data Modeling</h1>
+      <p>Normalized SQLite schema with Department, Student, Course, and Enrollment ORM relationships.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">Python 3</span><span class="pill">SQLAlchemy</span><span class="pill">SQLite</span>
+      </div>
+    </header>
+
+    
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To design normalized relational database models with foreign keys, one-to-many relationships, and many-to-many association tables using SQLAlchemy ORM and SQLite.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><code>main.py</code> connects to <code>sqlite:///students.db</code> via SQLAlchemy <code>create_engine()</code>.</li><li>Models: <code>Department</code> (1:N with <code>Student</code> &amp; <code>Course</code>) and <code>Enrollment</code> (composite primary key bridging <code>Student</code> and <code>Course</code>).</li><li>Idempotently seeds sample records and prints stored student rows.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <pre><code>cd Theory/Unit2/DataModel
+pip install sqlalchemy
+python main.py</code></pre>
+    </section>
+
+    
+    
+    
+        <section class="panel">
+          <h2>Key Source Code</h2>
+          <h3><code>Theory/Unit2/DataModel/main.py</code></h3><pre><code>from sqlalchemy import create_engine, Column, Integer, String, Date, ForeignKey
+# from sqlalchemy.ext.declarative import declarative_base
+# from sqlalchemy.orm import sessionmaker, relationship
+from sqlalchemy.orm import declarative_base, sessionmaker, relationship
+from datetime import date
+
+# Create database connection
+engine = create_engine(&quot;sqlite:///students.db&quot;)
+Base = declarative_base()
+Session = sessionmaker(bind=engine)
+session = Session()
+
+# Define models
+class Department(Base):
+    __tablename__ = &quot;departments&quot;
+    
+    id = Column(Integer, primary_key=True)
+    name = Column(String(100), unique=True, nullable=False)
+    
+    students = relationship(&quot;Student&quot;, back_populates=&quot;department&quot;)
+    courses = relationship(&quot;Course&quot;, back_populates=&quot;department&quot;)
+
+class Student(Base):
+    __tablename__ = &quot;students&quot;
+    
+    id = Column(Integer, primary_key=True)
+    name = Column(String(100), nullable=False)
+    email = Column(String(100), unique=True, nullable=False)
+    branch = Column(String(50))
+    enrollment_date = Column(Date)
+    department_id = Column(Integer, ForeignKey(&quot;departments.id&quot;))
+    
+    department = relationship(&quot;Department&quot;, back_populates=&quot;students&quot;)
+    enrollments = relationship(&quot;Enrollment&quot;, back_populates=&quot;student&quot;)
+
+class Course(Base):
+    __tablename__ = &quot;courses&quot;
+    
+    id = Column(String(10), primary_key=True)
+    title = Column(String(100), nullable=False)
+    credits = Column(Integer, nullable=False)
+    department_id = Column(Integer, ForeignKey(&quot;departments.id&quot;))
+    
+    department = relationship(&quot;Department&quot;, back_populates=&quot;courses&quot;)
+    enrollments = relationship(&quot;Enrollment&quot;, back_populates=&quot;course&quot;)
+
+class Enrollment(Base):
+    __tablename__ = &quot;enrollments&quot;
+    
+    student_id = Column(Integer, ForeignKey(&quot;students.id&quot;), primary_key=True)
+    course_id = Column(String(10), ForeignKey(&quot;courses.id&quot;), primary_key=True)
+    semester = Column(String(20))
+    grade = Column(String(2))
+    
+    student = relationship(&quot;Student&quot;, back_populates=&quot;enrollments&quot;)
+    course = relationship(&quot;Course&quot;, back_populates=&quot;enrollments&quot;)
+
+# Create tables
+Base.metadata.create_all(engine)
+
+# department = Department(name=&quot;Computer Science&quot;)
+# session.add(department)
+# session.commit()
+department = session.query(Department).filter_by(name=&quot;Computer Science&quot;).first()
+
+if not department:
+    department = Department(name=&quot;Computer Science&quot;)
+    session.add(department)
+    session.commit()
+
+
+
+# Create (idempotent so re-running does not fail on unique email)
+existing_student = session.query(Student).filter_by(email=&quot;aarav@upes.ac.in&quot;).first()
+if not existing_student:
+    new_student = Student(
+        name=&quot;Aarav&quot;,
+        email=&quot;aarav@upes.ac.in&quot;,
+        branch=&quot;CSE&quot;,
+        enrollment_date=date(2024, 8, 1),
+... (22 more lines)</code></pre>
+        </section>
+        
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../../assets/report.js"></script>
+</body>
+</html>

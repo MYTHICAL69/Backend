@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FastAPI &amp; Jinja2 Server-Side Rendering | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Theory/Unit1/FASTAPI" target="_blank">GitHub Folder ↗</a>
+        <a class="btn btn-primary" href="./templates/index.html">Preview Raw Template ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Theory · Unit 1</div>
+      <h1>FastAPI &amp; Jinja2 Server-Side Rendering</h1>
+      <p>Asynchronous Python ASGI endpoint rendering student profile data with Jinja2Templates.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">Python 3</span><span class="pill">FastAPI</span><span class="pill">Uvicorn</span><span class="pill">Jinja2</span>
+      </div>
+    </header>
+
+    
+        <section class="panel">
+          <h2>Live Demos &amp; Resources</h2>
+          <div class="demo-links"><a class="btn " href="./templates/index.html">Preview Raw Template ↗</a></div>
+        </section>
+        
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To create an ASGI web route in FastAPI that injects dynamic Python context variables into an HTML template using <code>Jinja2Templates</code>.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><code>main.py</code> mounts <code>Jinja2Templates(directory="templates")</code> and handles <code>GET /</code>.</li><li>Passes <code>name</code>, <code>sap_id</code>, and <code>batch</code> into <code>templates/index.html</code>.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <pre><code>cd Theory/Unit1/FASTAPI
+pip install fastapi uvicorn jinja2
+uvicorn main:app --reload
+# Open http://127.0.0.1:8000/</code></pre>
+    </section>
+
+    
+    
+    
+        <section class="panel">
+          <h2>Key Source Code</h2>
+          <h3><code>Theory/Unit1/FASTAPI/main.py</code></h3><pre><code>from fastapi import FastAPI, Request
+from fastapi.templating import Jinja2Templates
+
+app = FastAPI()
+
+templates = Jinja2Templates(directory=&quot;templates&quot;)
+
+
+@app.get(&quot;/&quot;)
+def home(request: Request):
+
+    name = &quot;Dhruv Puravia&quot;
+    sap_id = &quot;590018681&quot;
+    batch = &quot;B.Tech CSE - 2024&quot;
+
+    return templates.TemplateResponse(
+        &quot;index.html&quot;,
+        {
+            &quot;request&quot;: request,
+            &quot;name&quot;: name,
+            &quot;sap_id&quot;: sap_id,
+            &quot;batch&quot;: batch,
+        },
+    )</code></pre><h3><code>Theory/Unit1/FASTAPI/templates/index.html</code></h3><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+
+    &lt;title&gt;Student Details&lt;/title&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+
+    &lt;h1&gt;Student Details&lt;/h1&gt;
+
+    &lt;hr&gt;
+
+    &lt;h2&gt;Name&lt;/h2&gt;
+    &lt;p&gt;{{ name }}&lt;/p&gt;
+
+    &lt;h2&gt;SAP ID&lt;/h2&gt;
+    &lt;p&gt;{{ sap_id }}&lt;/p&gt;
+
+    &lt;h2&gt;Batch&lt;/h2&gt;
+    &lt;p&gt;{{ batch }}&lt;/p&gt;
+
+&lt;/body&gt;
+
+&lt;/html&gt;</code></pre>
+        </section>
+        
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../../assets/report.js"></script>
+</body>
+</html>

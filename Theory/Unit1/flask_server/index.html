@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flask Microframework Server | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Theory/Unit1/flask_server" target="_blank">GitHub Folder ↗</a>
+        
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Theory · Unit 1</div>
+      <h1>Flask Microframework Server</h1>
+      <p>Lightweight Python WSGI web server serving HTML and JSON endpoints.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">Python 3</span><span class="pill">Flask</span><span class="pill">REST API</span>
+      </div>
+    </header>
+
+    
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To build and run a Flask microframework server exposing both an HTML status page and JSON health/student endpoints.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><code>app.py</code> initializes <code>Flask(__name__)</code> on <code>127.0.0.1:5000</code>.</li><li>Routes: <code>GET /</code> (HTML card), <code>GET /health</code> (JSON health status), and <code>GET /api/student</code> (JSON student metadata).</li><li><code>Pipfile</code> / <code>Pipfile.lock</code> specify the <code>flask</code> dependency.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <pre><code>cd Theory/Unit1/flask_server
+pip install flask
+python app.py
+# Open http://127.0.0.1:5000/</code></pre>
+    </section>
+
+    
+    
+    
+        <section class="panel">
+          <h2>Key Source Code</h2>
+          <h3><code>Theory/Unit1/flask_server/app.py</code></h3><pre><code>from flask import Flask, jsonify
+
+app = Flask(__name__)
+
+
+@app.route(&quot;/&quot;)
+def home():
+    return &quot;&quot;&quot;
+    &lt;!DOCTYPE html&gt;
+    &lt;html lang=&quot;en&quot;&gt;
+    &lt;head&gt;
+        &lt;meta charset=&quot;UTF-8&quot;&gt;
+        &lt;title&gt;Flask Server | Unit 1&lt;/title&gt;
+        &lt;style&gt;
+            body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 40px; }
+            .card { max-width: 640px; margin: 0 auto; background: #1e293b; padding: 28px; border-radius: 14px; border: 1px solid #334155; }
+            h1 { margin-top: 0; color: #38bdf8; }
+            code { background: #0f172a; padding: 2px 6px; border-radius: 4px; color: #a5f3fc; }
+            a { color: #38bdf8; }
+        &lt;/style&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;h1&gt;Flask Server Running&lt;/h1&gt;
+            &lt;p&gt;&lt;strong&gt;Student:&lt;/strong&gt; Dhruv Puravia (SAP ID: 590018681)&lt;/p&gt;
+            &lt;p&gt;&lt;strong&gt;Course:&lt;/strong&gt; Backend Development (CSFS3008P)&lt;/p&gt;
+            &lt;p&gt;Available JSON endpoints:&lt;/p&gt;
+            &lt;ul&gt;
+                &lt;li&gt;&lt;a href=&quot;/health&quot;&gt;&lt;code&gt;GET /health&lt;/code&gt;&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href=&quot;/api/student&quot;&gt;&lt;code&gt;GET /api/student&lt;/code&gt;&lt;/a&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+        &lt;/div&gt;
+    &lt;/body&gt;
+    &lt;/html&gt;
+    &quot;&quot;&quot;
+
+
+@app.route(&quot;/health&quot;)
+def health():
+    return jsonify({&quot;status&quot;: &quot;healthy&quot;, &quot;framework&quot;: &quot;Flask&quot;})
+
+
+@app.route(&quot;/api/student&quot;)
+def student_info():
+    return jsonify({
+        &quot;name&quot;: &quot;Dhruv Puravia&quot;,
+        &quot;sap_id&quot;: &quot;590018681&quot;,
+        &quot;batch&quot;: &quot;05 (Core)&quot;,
+        &quot;course&quot;: &quot;CSFS3008P&quot;
+    })
+
+
+if __name__ == &quot;__main__&quot;:
+    app.run(host=&quot;127.0.0.1&quot;, port=5000, debug=True)</code></pre>
+        </section>
+        
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../../assets/report.js"></script>
+</body>
+</html>

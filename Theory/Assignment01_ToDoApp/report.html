@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browser Persistence Notes App (L07) | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Theory/Assignment01_ToDoApp" target="_blank">GitHub Folder ↗</a>
+        <a class="btn btn-primary" href="./index.html">Open Live Notes App ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Theory · Assignment 01</div>
+      <h1>Browser Persistence Notes App (L07)</h1>
+      <p>Stateful client-side CRUD notes app powered by localStorage and JSON serialization.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">HTML5</span><span class="pill">CSS3</span><span class="pill">JavaScript</span><span class="pill">localStorage</span>
+      </div>
+    </header>
+
+    
+        <section class="panel">
+          <h2>Live Demos &amp; Resources</h2>
+          <div class="demo-links"><a class="btn btn-primary" href="./index.html">Open Live Notes App ↗</a></div>
+        </section>
+        
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To demonstrate persistent browser storage using the Web Storage API (<code>localStorage</code>), JSON serialization (<code>JSON.stringify</code> / <code>JSON.parse</code>), search filtering, and live DOM updates.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><code>index.html</code> connects <code>style.css</code> and <code>script.js</code>.</li><li><code>script.js</code> syncs the <code>"notes"</code> key in <code>window.localStorage</code>, storing <code>{ id, text, completed, createdAt, updatedAt }</code> objects across page reloads.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <p>No dependencies required. Open directly in any browser or via local HTTP server.</p><pre><code>python -m http.server 8080
+# Open http://localhost:8080/Theory/Assignment01_ToDoApp/index.html</code></pre>
+    </section>
+
+    
+    
+    
+        <section class="panel">
+          <h2>Key Source Code</h2>
+          <h3><code>Theory/Assignment01_ToDoApp/script.js</code></h3><pre><code>const STORAGE_KEY = &quot;notes&quot;;
+
+const noteInput = document.getElementById(&quot;noteInput&quot;);
+const addNoteBtn = document.getElementById(&quot;addNoteBtn&quot;);
+const clearAllBtn = document.getElementById(&quot;clearAllBtn&quot;);
+const notesList = document.getElementById(&quot;notesList&quot;);
+const emptyState = document.getElementById(&quot;emptyState&quot;);
+const noteCount = document.getElementById(&quot;noteCount&quot;);
+const searchInput = document.getElementById(&quot;searchInput&quot;);
+const charCount = document.getElementById(&quot;charCount&quot;);
+const statusMessage = document.getElementById(&quot;statusMessage&quot;);
+
+// READ: get notes from localStorage
+function getNotes() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+
+    if (!raw) {
+        return [];
+    }
+
+    try {
+        const notes = JSON.parse(raw);
+        return Array.isArray(notes) ? notes : [];
+    } catch (error) {
+        console.error(&quot;Could not parse saved notes:&quot;, error);
+        return [];
+    }
+}
+
+// SAVE: store the complete notes array as JSON
+function saveNotes(notes) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+}
+
+// CREATE
+function addNote() {
+    const text = noteInput.value.trim();
+
+    if (!text) {
+        showStatus(&quot;Please enter a note.&quot;);
+        noteInput.focus();
+        return;
+    }
+
+    const notes = getNotes();
+
+    const newNote = {
+        id: Date.now(),
+        text: text,
+        completed: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: null
+    };
+
+    notes.push(newNote);
+    saveNotes(notes);
+
+    noteInput.value = &quot;&quot;;
+    updateCharCount();
+    renderNotes();
+    showStatus(&quot;Note added.&quot;);
+}
+
+// UPDATE
+function editNote(id) {
+    const notes = getNotes();
+    const note = notes.find(function (item) {
+        return item.id === id;
+    });
+
+    if (!note) {
+        return;
+    }
+
+    const newText = prompt(&quot;Edit your note:&quot;, note.text);
+
+    if (newText === null) {
+        return;
+    }
+
+... (162 more lines)</code></pre>
+        </section>
+        
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../assets/report.js"></script>
+</body>
+</html>

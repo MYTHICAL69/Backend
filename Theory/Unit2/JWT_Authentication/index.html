@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JWT Authentication Suite | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Theory/Unit2/JWT_Authentication" target="_blank">GitHub Folder ↗</a>
+        
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Theory · Unit 2</div>
+      <h1>JWT Authentication Suite</h1>
+      <p>OAuth2 Bearer token issuance, bcrypt password hashing, and SQLite user verification.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">FastAPI</span><span class="pill">JWT (HS256)</span><span class="pill">Bcrypt</span><span class="pill">SQLAlchemy</span><span class="pill">SQLite</span>
+      </div>
+    </header>
+
+    
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To implement stateless JSON Web Token (JWT) authentication with user registration, bcrypt password hashing, token issuance, and protected route verification.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><code>database.py</code> configures SQLite (<code>students.db</code>) and <code>get_db()</code>.</li><li><code>models.py</code> defines the <code>Student</code> table (<code>id</code>, <code>name</code>, <code>email</code>, <code>hashed_password</code>).</li><li><code>auth.py</code> handles bcrypt hashing (<code>passlib</code>), HS256 JWT signing/decoding (<code>python-jose</code>), and <code>get_current_user</code>.</li><li><code>main.py</code> exposes <code>GET /</code>, <code>POST /register</code>, <code>POST /login</code>, and <code>GET /protected</code>.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <pre><code>cd Theory/Unit2/JWT_Authentication
+pip install fastapi uvicorn sqlalchemy "python-jose[cryptography]" "passlib[bcrypt]" "bcrypt&lt;4.1.0"
+uvicorn main:app --reload
+# Open http://127.0.0.1:8000/docs</code></pre>
+    </section>
+
+    
+    
+    
+        <section class="panel">
+          <h2>Key Source Code</h2>
+          <h3><code>Theory/Unit2/JWT_Authentication/main.py</code></h3><pre><code>from datetime import timedelta
+from fastapi import FastAPI, Depends, HTTPException, status
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from auth import (
+    verify_password,
+    get_password_hash,
+    create_access_token,
+    get_current_user,
+    ACCESS_TOKEN_EXPIRE_MINUTES,
+)
+from database import Base, engine, get_db
+from models import Student
+
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(title=&quot;JWT Authentication Demo&quot;)
+
+
+class RegisterRequest(BaseModel):
+    name: str
+    email: str
+    password: str
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str
+
+
+@app.get(&quot;/&quot;)
+def root():
+    return {
+        &quot;service&quot;: &quot;JWT Authentication API&quot;,
+        &quot;endpoints&quot;: [&quot;POST /register&quot;, &quot;POST /login&quot;, &quot;GET /protected&quot;]
+    }
+
+
+@app.post(&quot;/register&quot;, status_code=status.HTTP_201_CREATED)
+def register(request: RegisterRequest, db: Session = Depends(get_db)):
+    existing = db.query(Student).filter(Student.email == request.email).first()
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=&quot;Email already registered&quot;
+        )
+
+    student = Student(
+        name=request.name,
+        email=request.email,
+        hashed_password=get_password_hash(request.password),
+    )
+    db.add(student)
+    db.commit()
+    db.refresh(student)
+    return {&quot;id&quot;: student.id, &quot;name&quot;: student.name, &quot;email&quot;: student.email}
+
+
+@app.post(&quot;/login&quot;, response_model=TokenResponse)
+def login(request: LoginRequest, db: Session = Depends(get_db)):
+    user = db.query(Student).filter(Student.email == request.email).first()
+
+    if not user or not verify_password(request.password, user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=&quot;Invalid email or password&quot;
+        )
+
+    access_token = create_access_token(
+        data={&quot;sub&quot;: str(user.id), &quot;email&quot;: user.email},
+        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    )
+
+    return {
+... (11 more lines)</code></pre><h3><code>Theory/Unit2/JWT_Authentication/auth.py</code></h3><pre><code>from datetime import datetime, timedelta
+from typing import Optional
+from jose import JWTError, jwt
+from passlib.context import CryptContext
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy.orm import Session
+from database import get_db
+from models import Student
+
+# Configuration
+SECRET_KEY = &quot;your-secret-key-keep-it-secret&quot;
+ALGORITHM = &quot;HS256&quot;
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
+
+# Password hashing
+pwd_context = CryptContext(schemes=[&quot;bcrypt&quot;], deprecated=&quot;auto&quot;)
+
+# OAuth2 scheme
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl=&quot;login&quot;)
+
+def verify_password(plain_password: str, hashed_password: str) -&gt; bool:
+    return pwd_context.verify(plain_password, hashed_password)
+
+def get_password_hash(password: str) -&gt; str:
+    return pwd_context.hash(password)
+
+def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -&gt; str:
+    to_encode = data.copy()
+    expire = datetime.utcnow() + (expires_delta or timedelta(minutes=15))
+    to_encode.update({&quot;exp&quot;: expire})
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+def decode_token(token: str) -&gt; dict:
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        return payload
+    except JWTError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=&quot;Invalid token&quot;,
+            headers={&quot;WWW-Authenticate&quot;: &quot;Bearer&quot;},
+        )
+
+async def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db)
+) -&gt; Student:
+    payload = decode_token(token)
+    user_id = payload.get(&quot;sub&quot;)
+    
+    if user_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=&quot;Invalid token payload&quot;
+        )
+    
+    user = db.query(Student).filter(Student.id == int(user_id)).first()
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=&quot;User not found&quot;
+        )
+    
+    return user</code></pre><h3><code>Theory/Unit2/JWT_Authentication/models.py</code></h3><pre><code>from sqlalchemy import Column, Integer, String
+from database import Base
+
+
+class Student(Base):
+    __tablename__ = &quot;students&quot;
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False)
+    email = Column(String(120), unique=True, index=True, nullable=False)
+    hashed_password = Column(String(255), nullable=False)</code></pre>
+        </section>
+        
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../../assets/report.js"></script>
+</body>
+</html>

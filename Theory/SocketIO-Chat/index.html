@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real-Time Socket.IO Classroom Chat | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Theory/SocketIO-Chat" target="_blank">GitHub Folder ↗</a>
+        <a class="btn btn-primary" href="./client/index.html">Open Client UI Preview ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Theory · WebSockets</div>
+      <h1>Real-Time Socket.IO Classroom Chat</h1>
+      <p>Event-driven bi-directional WebSocket server with room-based message broadcasts.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">Node.js</span><span class="pill">Express 5</span><span class="pill">Socket.IO 4</span><span class="pill">WebSockets</span>
+      </div>
+    </header>
+
+    
+        <section class="panel">
+          <h2>Live Demos &amp; Resources</h2>
+          <div class="demo-links"><a class="btn btn-primary" href="./client/index.html">Open Client UI Preview ↗</a></div>
+        </section>
+        
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To build a real-time multi-room chat application demonstrating persistent WebSocket connections and room-scoped event broadcasting using Socket.IO.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><code>server/server.js</code> wraps Express in Node's <code>http.createServer</code>, attaches Socket.IO (<code>cors: { origin: '*' }</code>), serves <code>client/</code> statically, and listens on port <code>3000</code>.</li><li><code>client/index.html</code> &amp; <code>client/script.js</code> load <code>/socket.io/socket.io.js</code>, emit <code>join-room</code> and <code>send-message</code>, and listen for <code>user-joined</code> and <code>receive-message</code>.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <p>Requires <strong>Node.js</strong> and <strong>npm</strong>.</p><pre><code>cd Theory/SocketIO-Chat/server
+npm install
+node server.js
+# Open http://localhost:3000/ in two browser tabs</code></pre>
+    </section>
+
+    
+    
+    
+        <section class="panel">
+          <h2>Key Source Code</h2>
+          <h3><code>Theory/SocketIO-Chat/server/server.js</code></h3><pre><code>
+const express = require(&quot;express&quot;);
+const http = require(&quot;http&quot;);
+const { Server } = require(&quot;socket.io&quot;);
+
+const app = express();
+const path = require(&quot;path&quot;);
+
+app.use(express.static(path.join(__dirname, &quot;../client&quot;)));
+const server = http.createServer(app);
+
+const io = new Server(server, {
+    cors: {
+        origin: &quot;*&quot;
+    }
+});
+
+// Handle client connections
+io.on(&quot;connection&quot;, (socket) =&gt; {
+
+    console.log(&quot;User connected:&quot;, socket.id);
+
+    // Join a classroom
+    socket.on(&quot;join-room&quot;, (roomName) =&gt; {
+        socket.join(roomName);
+
+        console.log(`${socket.id} joined ${roomName}`);
+
+        socket.to(roomName).emit(&quot;user-joined&quot;, socket.id);
+    });
+
+    // Receive and broadcast messages
+    socket.on(&quot;send-message&quot;, (data) =&gt; {
+
+        io.to(data.room).emit(&quot;receive-message&quot;, {
+            sender: data.sender,
+            message: data.message
+        });
+
+    });
+
+    // Handle disconnection
+    socket.on(&quot;disconnect&quot;, () =&gt; {
+        console.log(&quot;User disconnected:&quot;, socket.id);
+    });
+
+});
+
+
+
+server.listen(3000, () =&gt; {
+    console.log(&quot;Server running on port 3000&quot;);
+});</code></pre><h3><code>Theory/SocketIO-Chat/client/script.js</code></h3><pre><code>const statusEl = document.getElementById(&quot;connectionStatus&quot;);
+const socket = typeof io === &quot;function&quot; ? io() : null;
+
+let currentRoom = &quot;&quot;;
+let username = &quot;&quot;;
+
+if (!socket) {
+    if (statusEl) {
+        statusEl.classList.add(&quot;offline&quot;);
+        statusEl.innerHTML =
+            &quot;Static preview mode: Socket.IO server is not running on this host. &quot; +
+            &quot;To chat in real time, run &lt;code&gt;cd Theory/SocketIO-Chat/server &amp;amp;&amp;amp; node server.js&lt;/code&gt; &quot; +
+            &quot;and open &lt;code&gt;http://localhost:3000/&lt;/code&gt;.&quot;;
+    }
+} else {
+    socket.on(&quot;connect&quot;, () =&gt; {
+        if (statusEl) {
+            statusEl.classList.remove(&quot;offline&quot;);
+            statusEl.textContent = &quot;Connected to Socket.IO server (&quot; + socket.id + &quot;)&quot;;
+        }
+    });
+
+    socket.on(&quot;disconnect&quot;, () =&gt; {
+        if (statusEl) {
+            statusEl.classList.add(&quot;offline&quot;);
+            statusEl.textContent = &quot;Disconnected from Socket.IO server.&quot;;
+        }
+    });
+
+    socket.on(&quot;user-joined&quot;, (id) =&gt; {
+        appendMessage(&quot;System&quot;, `${id} joined room &quot;${currentRoom}&quot;`);
+    });
+
+    socket.on(&quot;receive-message&quot;, (data) =&gt; {
+        appendMessage(data.sender, data.message);
+    });
+}
+
+function appendMessage(sender, text) {
+    const messages = document.getElementById(&quot;messages&quot;);
+    const messageElement = document.createElement(&quot;p&quot;);
+    messageElement.textContent = `${sender}: ${text}`;
+    messages.appendChild(messageElement);
+}
+
+function joinRoom() {
+    if (!socket) {
+        alert(&quot;Start the local Socket.IO server first (node server.js) and open http://localhost:3000/&quot;);
+        return;
+    }
+
+    username = document.getElementById(&quot;username&quot;).value;
+    currentRoom = document.getElementById(&quot;room&quot;).value;
+
+    if (!username.trim() || !currentRoom.trim()) {
+        alert(&quot;Enter your name and room&quot;);
+        return;
+    }
+
+    socket.emit(&quot;join-room&quot;, currentRoom);
+    appendMessage(&quot;System&quot;, `Joined room &quot;${currentRoom}&quot; as ${username}`);
+}
+
+function sendMessage() {
+    if (!socket) {
+        alert(&quot;Start the local Socket.IO server first (node server.js) and open http://localhost:3000/&quot;);
+        return;
+    }
+
+    const message = document.getElementById(&quot;message&quot;).value;
+
+    if (!message.trim() || !currentRoom) {
+        return;
+    }
+
+    socket.emit(&quot;send-message&quot;, {
+        sender: username,
+        room: currentRoom,
+        message: message
+    });
+... (3 more lines)</code></pre>
+        </section>
+        
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../assets/report.js"></script>
+</body>
+</html>

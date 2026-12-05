@@ -70,17 +70,23 @@ if not department:
 
 
 
-# Create
-new_student = Student(
-    name="Aarav",
-    email="aarav@upes.ac.in",
-    branch="CSE",
-    enrollment_date=date(2024, 8, 1),
-    department_id=department.id
-    
-)
-session.add(new_student)
-session.commit()
+# Create (idempotent so re-running does not fail on unique email)
+existing_student = session.query(Student).filter_by(email="aarav@upes.ac.in").first()
+if not existing_student:
+    new_student = Student(
+        name="Aarav",
+        email="aarav@upes.ac.in",
+        branch="CSE",
+        enrollment_date=date(2024, 8, 1),
+        department_id=department.id
+    )
+    session.add(new_student)
+    session.commit()
+
+# Read and display records
+students = session.query(Student).all()
+for s in students:
+    print(f"Student(id={s.id}, name={s.name!r}, email={s.email!r}, branch={s.branch!r}, department={s.department.name!r})")
 
 # # Read
 # students = session.query(Student).filter(Student.branch == "CSE").all()

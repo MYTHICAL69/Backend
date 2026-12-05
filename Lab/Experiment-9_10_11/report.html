@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AJAX, JSON, XML &amp; jQuery Student Directory | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Lab/Experiment-9_10_11" target="_blank">GitHub Folder ↗</a>
+        <a class="btn btn-primary" href="./index.html">Open Live Student Directory ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Lab · Experiments 09–11</div>
+      <h1>AJAX, JSON, XML &amp; jQuery Student Directory</h1>
+      <p>Asynchronous client-side loading and parsing of JSON and XML datasets without page reload.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">AJAX</span><span class="pill">jQuery 3.7</span><span class="pill">Fetch API</span><span class="pill">JSON</span><span class="pill">XML</span>
+      </div>
+    </header>
+
+    
+        <section class="panel">
+          <h2>Live Demos &amp; Resources</h2>
+          <div class="demo-links"><a class="btn btn-primary" href="./index.html">Open Live Student Directory ↗</a></div>
+        </section>
+        
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To load and parse external JSON and XML data asynchronously without page refreshes using jQuery <code>$.ajax()</code>, the Fetch API, and <code>DOMParser</code>.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><code>index.html</code> loads <code>style.css</code>, jQuery 3.7.1 CDN, and <code>app.js</code>.</li><li><code>app.js</code> fetches <code>students.json</code> via <code>$.ajax()</code> and <code>students.xml</code> via <code>fetch()</code> + <code>DOMParser</code>.</li><li>Safely populates <code>#studentTable</code> cells using <code>textContent</code>.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <div class="note-box"><strong>Important:</strong> Browsers block <code>fetch()</code>/AJAX on <code>file://</code> URLs. Always open via HTTP (<code>localhost</code> or GitHub Pages).</div><pre><code>cd Lab/Experiment-9_10_11
+python -m http.server 8080
+# Open http://localhost:8080/index.html</code></pre>
+    </section>
+
+    
+    
+    
+        <section class="panel">
+          <h2>Key Source Code</h2>
+          <h3><code>Lab/Experiment-9_10_11/app.js</code></h3><pre><code>const tableBody = document.querySelector(&quot;#studentTable&quot;);
+const statusMessage = document.querySelector(&quot;#status&quot;);
+
+// Build table rows from trusted data using textContent.
+function displayStudents(students) {
+    tableBody.replaceChildren();
+
+    students.forEach(student =&gt; {
+        const row = document.createElement(&quot;tr&quot;);
+
+        [student.id, student.name, student.course].forEach(value =&gt; {
+            const cell = document.createElement(&quot;td&quot;);
+
+            // textContent treats values as text rather than HTML.
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        tableBody.appendChild(row);
+    });
+}
+
+// ---------------------------------------------------------------
+// JSON loading using jQuery AJAX (Part E).
+// To use the Fetch API version instead (Part C), comment this block
+// out and uncomment the fetch block below. Never keep both active.
+// ---------------------------------------------------------------
+$(&quot;#loadJson&quot;).on(&quot;click&quot;, function () {
+    $(&quot;#status&quot;).text(&quot;Loading JSON data...&quot;);
+
+    // Perform an asynchronous HTTP GET request.
+    $.ajax({
+        url: &quot;students.json&quot;,
+        method: &quot;GET&quot;,
+        dataType: &quot;json&quot;,
+
+        // Execute this callback when valid JSON is received.
+        success: function (data) {
+            displayStudents(data.students);
+            $(&quot;#status&quot;).text(&quot;JSON data loaded using jQuery.&quot;);
+        },
+
+        // Handle network, HTTP and parsing failures.
+        error: function (xhr, status, error) {
+            $(&quot;#status&quot;).text(`Request failed: ${error || status}`);
+        }
+    });
+});
+
+/* ---- Fetch API version of the JSON handler (Part C) ----
+document.querySelector(&quot;#loadJson&quot;).addEventListener(&quot;click&quot;, async () =&gt; {
+    statusMessage.textContent = &quot;Loading JSON data...&quot;;
+
+    try {
+        const response = await fetch(&quot;students.json&quot;);
+
+        // fetch() does not reject automatically for HTTP 404 or 500.
+        if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        displayStudents(data.students);
+        statusMessage.textContent = &quot;JSON data loaded successfully.&quot;;
+    } catch (error) {
+        statusMessage.textContent = `Error: ${error.message}`;
+    }
+});
+---------------------------------------------------------- */
+
+// Fetch XML data and parse its document structure (Part D).
+document.querySelector(&quot;#loadXml&quot;).addEventListener(&quot;click&quot;, async () =&gt; {
+    statusMessage.textContent = &quot;Loading XML data...&quot;;
+
+    try {
+        const response = await fetch(&quot;students.xml&quot;);
+
+        if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
+        }
+... (28 more lines)</code></pre><h3><code>Lab/Experiment-9_10_11/students.json</code></h3><pre><code>{
+  &quot;students&quot;: [
+    {
+      &quot;id&quot;: 101,
+      &quot;name&quot;: &quot;Aarav&quot;,
+      &quot;course&quot;: &quot;B.Tech CSE&quot;
+    },
+    {
+      &quot;id&quot;: 102,
+      &quot;name&quot;: &quot;Meera&quot;,
+      &quot;course&quot;: &quot;B.Tech IT&quot;
+    },
+    {
+      &quot;id&quot;: 103,
+      &quot;name&quot;: &quot;Kabir&quot;,
+      &quot;course&quot;: &quot;B.Tech CSE&quot;
+    }
+  ]
+}</code></pre>
+        </section>
+        
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../assets/report.js"></script>
+</body>
+</html>

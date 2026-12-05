@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+Theory/Unit2/JWT_Authentication/students.db

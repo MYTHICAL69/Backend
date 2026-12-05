@@ -14,11 +14,11 @@ def home(request: Request):
     batch = "B.Tech CSE - 2024"
 
     return templates.TemplateResponse(
-        request=request,
-        name="index.html",
-        context={
+        "index.html",
+        {
+            "request": request,
             "name": name,
             "sap_id": sap_id,
-            "batch": batch
-        }
+            "batch": batch,
+        },
     )

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog Content Management System (CMS) | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Lab/cms-lab" target="_blank">GitHub Folder ↗</a>
+        
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Lab · Mini Project</div>
+      <h1>Blog Content Management System (CMS)</h1>
+      <p>Server-rendered Blog CMS using Node.js, Express, EJS templates, and MongoDB.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">Node.js</span><span class="pill">Express 5</span><span class="pill">EJS</span><span class="pill">MongoDB Driver</span>
+      </div>
+    </header>
+
+    
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To build a full-featured server-side Blog CMS supporting post creation, input validation, automatic server timestamps, chronological listing, and individual post lookup by MongoDB <code>ObjectId</code>.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><code>app.js</code> connects to MongoDB at <code>mongodb://127.0.0.1:27017</code> (database <code>cms_lab</code>, collection <code>posts</code>).</li><li>Routes: <code>GET /</code> → <code>views/posts.ejs</code>, <code>GET /posts/new</code> → <code>views/new-post.ejs</code>, <code>POST /posts</code> → insert &amp; redirect, <code>GET /posts/:id</code> → <code>views/post.ejs</code>.</li><li>Static CSS served from <code>public/style.css</code>.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <p>Requires <strong>Node.js</strong> and a running <strong>MongoDB</strong> server on <code>127.0.0.1:27017</code>.</p><pre><code>cd Lab/cms-lab
+npm install
+node app.js
+# Open http://localhost:3000/</code></pre>
+    </section>
+
+    
+    
+        <section class="panel">
+          <h2>Working Application Screenshots</h2>
+          <div class="gallery"><img src="./screenshots/Screenshot%202026-09-29%20221655.png" alt="Application screenshot"><img src="./screenshots/Screenshot%202026-09-29%20221836.png" alt="Application screenshot"><img src="./screenshots/Screenshot%202026-09-29%20222120.png" alt="Application screenshot"></div>
+        </section>
+        
+    
+        <section class="panel">
+          <h2>Key Source Code</h2>
+          <h3><code>Lab/cms-lab/app.js</code></h3><pre><code>const express = require(&quot;express&quot;);
+
+const { MongoClient, ObjectId } = require(&quot;mongodb&quot;);
+
+const app = express();
+const PORT = 3000;
+
+// MongoDB connection URL
+const mongoURL = &quot;mongodb://127.0.0.1:27017&quot;;
+
+// Create one MongoDB client for the application
+const client = new MongoClient(mongoURL);
+
+let postsCollection;
+
+async function connectDB() {
+    // Connect Node.js to MongoDB
+    await client.connect();
+
+    // Select the cms_lab database
+    const database = client.db(&quot;cms_lab&quot;);
+
+    // Select the posts collection
+    postsCollection = database.collection(&quot;posts&quot;);
+
+    console.log(&quot;Connected to MongoDB&quot;);
+}
+
+// Tell Express to use EJS for server-side HTML
+app.set(&quot;view engine&quot;, &quot;ejs&quot;);
+
+// Parse data submitted through HTML forms
+app.use(express.urlencoded({ extended: true }));
+
+// Serve CSS and other static files from public folder
+app.use(express.static(&quot;public&quot;));
+
+// Display all posts from MongoDB
+app.get(&quot;/&quot;, async (req, res) =&gt; {
+
+    // Get all posts and show newest posts first
+    const posts = await postsCollection
+        .find()
+        .sort({ createdAt: -1 })
+        .toArray();
+
+    // Send posts to the EJS template
+    res.render(&quot;posts&quot;, { posts });
+});
+
+// Display the create-post form
+app.get(&quot;/posts/new&quot;, (req, res) =&gt; {
+    res.render(&quot;new-post&quot;);
+});
+
+// Create a new post and save it to MongoDB
+app.post(&quot;/posts&quot;, async (req, res) =&gt; {
+
+    // Get data submitted from the form
+    const { title, content, author } = req.body;
+
+    // Validate that all required fields are filled
+    if (!title.trim() || !content.trim() || !author.trim()) {
+        return res.send(&quot;Title, content and author are required.&quot;);
+    }
+
+    // Insert the post into MongoDB
+    await postsCollection.insertOne({
+        title: title.trim(),
+        content: content.trim(),
+        author: author.trim(),
+
+        // Generate creation date automatically on the server
+        createdAt: new Date()
+    });
+
+    // Go back to the post list after creating the post
+    res.redirect(&quot;/&quot;);
+});
+
+... (23 more lines)</code></pre>
+        </section>
+        
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../assets/report.js"></script>
+</body>
+</html>

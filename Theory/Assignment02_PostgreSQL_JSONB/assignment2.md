@@ -5,6 +5,12 @@
 
 > Review and run the SQL queries to understand the practical implementation before submission.
 
+## Aim, Connections & Installation
+
+- **Aim:** Understand how PostgreSQL's `jsonb` data type supports both structured relational SQL columns and flexible document-style NoSQL attributes in the same table, optimize containment queries with GIN indexes, and compare against MongoDB.
+- **Connections & Files:** [`index.html`](./index.html) fetches and renders [`assignment2.md`](./assignment2.md) using `marked.js` and `highlight.js`.
+- **Installation / How to Run:** Open [`index.html`](./index.html) over HTTP (`python -m http.server 8080` or GitHub Pages) to view the formatted report; run Part B SQL queries in PostgreSQL 15+ (`psql`) or Task 7 queries in MongoDB (`mongosh`).
+
 ## Learning Objective
 
 The objective of this assignment is to understand how PostgreSQL's `jsonb` data type allows a relational database to support both structured SQL data and flexible document-style NoSQL data. It also explores how PostgreSQL with JSONB can be used as an alternative to MongoDB in suitable applications.

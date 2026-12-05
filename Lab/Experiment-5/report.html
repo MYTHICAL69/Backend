@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript Core &amp; Node.js Execution | Dhruv Puravia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/report.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-dot"></span>
+        <span>Dhruv Puravia · Backend Portfolio</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="../../index.html">← Portfolio Home</a>
+        <a class="btn" href="https://github.com/MYTHICAL69/Backend/tree/main/Lab/Experiment-5" target="_blank">GitHub Folder ↗</a>
+        <a class="btn btn-primary" href="./index.html">Open Live Page ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="tag">Lab · Experiment 05</div>
+      <h1>JavaScript Core &amp; Node.js Execution</h1>
+      <p>Arrays, objects, functions, higher-order array methods, and Node.js CLI execution.</p>
+      <div class="meta-row">
+        <span class="pill">Dhruv Puravia · 590018681</span>
+        <span class="pill">CSFS3008P · Batch 05</span>
+        <span class="pill">JavaScript ES6</span><span class="pill">Node.js</span><span class="pill">DOM</span>
+      </div>
+    </header>
+
+    
+        <section class="panel">
+          <h2>Live Demos &amp; Resources</h2>
+          <div class="demo-links"><a class="btn btn-primary" href="./index.html">Open Live Page ↗</a></div>
+        </section>
+        
+
+    <section class="panel">
+      <h2>1. Aim &amp; Objective</h2>
+      <p>To implement foundational JavaScript data structures (objects, arrays, functions), array/string transformations (<code>map</code>, <code>filter</code>, <code>reduce</code>), and a Library Book Management PBL module runnable in both browser and Node.js.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Connections &amp; Architecture</h2>
+      <ul><li><code>index.html</code> loads <code>script.js</code> via <code>&lt;script src="script.js"&gt;&lt;/script&gt;</code> for browser console inspection.</li><li><code>script.js</code> — Task 1 &amp; 3: Student profile object, greeting helper, and skill list.</li><li><code>script2.js</code> — Task 2: String trimming/casing, score filtering/averaging, and <code>Object.entries</code>.</li><li><code>library.js</code> — PBL Activity: Book catalog array with <code>addBook()</code> and <code>findBook()</code>.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Installation &amp; How to Run</h2>
+      <p>Requires <strong>Node.js</strong> for terminal execution (or any browser for <code>index.html</code>).</p><pre><code>cd Lab/Experiment-5
+node script.js
+node script2.js
+node library.js</code></pre>
+    </section>
+
+    
+    
+    
+        <section class="panel">
+          <h2>Key Source Code</h2>
+          <h3><code>Lab/Experiment-5/script.js</code></h3><pre><code>// Task 1: Basic JavaScript — Arrays, Objects, and Functions
+
+const student = {
+  name: &quot;Dhruv Puravia&quot;,
+  sapId: &quot;590018681&quot;,
+  course: &quot;Backend Development (CSFS3008P)&quot;,
+  skills: [&quot;HTML5&quot;, &quot;CSS3&quot;, &quot;JavaScript&quot;, &quot;Node.js&quot;, &quot;Python&quot;]
+};
+
+function greetStudent(profile) {
+  return `Hello, ${profile.name} (SAP ID: ${profile.sapId}) — Welcome to ${profile.course}!`;
+}
+
+function listSkills(skills) {
+  return skills.map((skill, index) =&gt; `${index + 1}. ${skill}`);
+}
+
+console.log(&quot;=== Experiment 05: Task 1 (Basic JavaScript) ===&quot;);
+console.log(greetStudent(student));
+console.log(&quot;Skills:&quot;);
+listSkills(student.skills).forEach((item) =&gt; console.log(&quot; &quot;, item));</code></pre><h3><code>Lab/Experiment-5/library.js</code></h3><pre><code>// PBL Activity: Library Book Management
+
+const libraryBooks = [
+  { id: 1, title: &quot;Clean Code&quot;, author: &quot;Robert C. Martin&quot;, available: true },
+  { id: 2, title: &quot;Designing Data-Intensive Applications&quot;, author: &quot;Martin Kleppmann&quot;, available: true },
+  { id: 3, title: &quot;You Don&#x27;t Know JS&quot;, author: &quot;Kyle Simpson&quot;, available: false }
+];
+
+function addBook(title, author, available = true) {
+  const newBook = {
+    id: libraryBooks.length + 1,
+    title,
+    author,
+    available
+  };
+  libraryBooks.push(newBook);
+  return newBook;
+}
+
+function findBook(query) {
+  const normalized = query.trim().toLowerCase();
+  return libraryBooks.filter(
+    (book) =&gt;
+      book.title.toLowerCase().includes(normalized) ||
+      book.author.toLowerCase().includes(normalized)
+  );
+}
+
+console.log(&quot;=== Experiment 05: PBL Library Book Management ===&quot;);
+const added = addBook(&quot;Node.js Design Patterns&quot;, &quot;Mario Casciaro&quot;);
+console.log(&quot;Added Book:&quot;, added);
+console.log(&quot;Search for &#x27;Clean&#x27;:&quot;, findBook(&quot;Clean&quot;));
+console.log(&quot;Total Books in Library:&quot;, libraryBooks.length);
+console.table(libraryBooks);</code></pre>
+        </section>
+        
+
+    <footer>
+      Backend Development (CSFS3008P) · Submitted by Dhruv Puravia (590018681) to Prateek Raj
+    </footer>
+  </main>
+  <script src="../../assets/report.js"></script>
+</body>
+</html>
